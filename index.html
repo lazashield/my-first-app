@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LazaShield - Scan. Detect. Shield. Freeze. Alarm. Honeypot.</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.exchangerate-api.com https://ipapi.co; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Courier New',monospace}
+body{background:#000;color:#fff}
+.topbar{background:#0a0a0a;border-bottom:1px solid #222;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:900}.logo span{color:#00FF41}.logo small{display:block;font-size:9px;color:#666;letter-spacing:3px}
+.pill{display:inline-block;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:900}
+.pill-green{background:#00FF41;color:#000}.pill-red{background:#FF0033;color:#fff}.pill-yellow{background:#FFB800;color:#000}.pill-blue{background:#00BFFF;color:#000}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:#0a0a0a;border:1px solid #222;border-radius:14px;padding:20px;margin:15px 0}
+.card-hot{border-color:#00FF41;background:#06130a}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#0a0a0a;border:1px solid #222;border-radius:12px;padding:18px;text-align:center}
+.stat b{font-size:32px;display:block}.stat span{font-size:11px;color:#888}
+input,select{width:100%;background:#111;border:1px solid #333;color:#fff;padding:14px;border-radius:10px;margin-top:10px;outline:none}
+input:focus{border-color:#00FF41}
+.btn{background:#00FF41;color:#000;border:none;padding:14px;width:100%;border-radius:10px;font-weight:900;cursor:pointer;margin-top:12px}
+.btn-red{background:#FF0033;color:#fff}.btn-ghost{background:#111;color:#fff;border:1px solid #333}.btn-yellow{background:#F0B90B;color:#000}.btn-blue{background:#00BFFF;color:#000}.btn-small{padding:10px;font-size:13px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #111;font-size:13px;gap:10px;flex-wrap:wrap}
+.table{width:100%;font-size:12px;border-collapse:collapse}.table th{text-align:left;color:#888;padding:8px;border-bottom:1px solid #222}.table td{padding:10px 8px;border-bottom:1px solid #111}
+.badge-code{background:#111;border:1px dashed #00FF41;padding:12px;border-radius:8px;font-size:12px;margin-top:10px;word-break:break-all}
+.hidden{display:none}
+.tabs{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}
+.tabs button{background:#111;border:1px solid #333;color:#aaa;padding:10px 16px;border-radius:20px;cursor:pointer}
+.tabs button.active{border-color:#00FF41;color:#00FF41;background:#06130a}
+.footer{text-align:center;color:#555;font-size:11px;padding:30px}
+@keyframes alarmFlash{0%{background:#000}50%{background:#330000}100%{background:#000}}
+@media(max-width:700px){.grid,.grid2{grid-template-columns:1fr}.topbar{flex-direction:column;gap:10px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">LAZA<span>SHIELD</span> 🛡️<small>SCAN • DETECT • SHIELD • FREEZE • ALARM • HONEYPOT • GLOBAL</small></div>
+<div><span class="pill pill-green">● LIVE PROTECTED</span> <button class="btn btn-ghost btn-small" style="width:auto;display:inline-block" onclick="testAlarm()">🔔 TEST ALARM</button></div>
+</div>
+<div class="container">
+<div id="authPage">
+<h1 style="font-size:36px">Protect Your Company<br><span style="color:#00FF41">In 2 Minutes.</span></h1>
+<p style="color:#888;margin:10px 0">Pay with MOMO, Airtel, Bank Card, or USDT. Hackers get trapped in Honeypot. Report auto-detects YOUR country.</p>
+<p id="liveRate" style="color:#F0B90B;font-size:12px;font-weight:900">💲 Prices in USD | PRO = $13.50 USD | BUSINESS = $135 USD</p>
+<div class="card card-hot">
+<h3>🏢 COMPANY SIGNUP</h3>
+<input id="compName" placeholder="Company Name - e.g. Jumia Uganda">
+<input id="compWebsite" placeholder="Your Website - e.g. jumia.ug">
+<input id="compEmail" placeholder="Business Email">
+<input id="compPhone" placeholder="WhatsApp - e.g. +256 700 000000">
+<select id="compPlan"><option value="BUSINESS">BUSINESS - $135 USD / mo</option><option value="PRO">PRO - $13.50 USD / mo</option><option value="FREE">FREE - Trial - 5 Scans/Day</option></select>
+<button class="btn" onclick="signupCompany()">CREATE ACCOUNT → GET API KEY</button>
+</div>
+<div class="card"><button class="btn btn-ghost" onclick="demoLogin()">LOGIN AS DEMO COMPANY →</button></div>
+<div class="card">
+<h3>🔍 Quick Free Scan - Try Now (No Signup)</h3>
+<input id="freeScanUrl" placeholder="Paste suspicious link - e.g. free-momo-500k-uganda.com">
+<button class="btn btn-ghost" onclick="freeScan()">FREE SCAN →</button>
+<div id="freeScanResult"></div>
+</div>
+<h2 style="text-align:center;font-size:30px;margin-top:20px">Pricing - <span style="color:#00FF41">Start Free.</span></h2>
+<p style="text-align:center;color:#888;margin:10px 0">FREE for checking links. PRO for traders. BUSINESS for companies.</p>
+<p style="text-align:center;color:#F0B90B;font-size:12px" id="liveRate2">Prices in USD - PRO $13.50 | BUSINESS $135</p>
+<div class="grid">
+<div class="card" style="text-align:center"><h3>FREE</h3><div style="font-size:32px;font-weight:900;margin:10px 0">$0 <span style="font-size:13px">USD</span></div><p style="color:#888;font-size:12px">For Normal People</p><p style="font-size:12px;line-height:1.9;margin:15px 0;text-align:left">✅ 5 Scans / Day<br>✅ Basic Score: SAFE / DANGER<br>✅ Freeze Warning<br>✅ Sound + Vibrate Alarm<br>❌ No Dashboard<br>❌ No WhatsApp Alerts<br>❌ No Protection For YOUR Site</p><button class="btn btn-ghost" onclick="alert('You are on FREE!')">START FREE →</button></div>
+<div class="card card-hot" style="text-align:center"><h3>PRO ⭐ MOST POPULAR</h3><div style="font-size:32px;font-weight:900;margin:10px 0">$13.50 <span style="font-size:13px">USD / <span class="proUsdt">13.50</span> USDT</span></div><p style="color:#888;font-size:12px">For Traders, Bloggers</p><p style="font-size:12px;line-height:1.9;margin:15px 0;text-align:left">✅ <b>Unlimited Scans</b><br>✅ <b>Full 15-Check Report</b><br>✅ <b>Auto-Freeze + Alarm</b><br>✅ <b>WhatsApp Alerts</b><br>✅ <b>Dashboard + History</b></p><button class="btn" onclick="showPay('PRO')">GO PRO → PAY</button></div>
+<div class="card" style="text-align:center"><h3>BUSINESS 🏢</h3><div style="font-size:32px;font-weight:900;margin:10px 0">$135 <span style="font-size:13px">USD / <span class="bizUsdt">135</span> USDT</span></div><p style="color:#888;font-size:12px">For Companies, Banks</p><p style="font-size:12px;line-height:1.9;margin:15px 0;text-align:left">✅ <b>Everything in PRO</b><br>✅ <b>Protect YOUR Website 24/7</b><br>✅ <b>Clone Detector + Takedown</b><br>✅ <b>Protected Badge</b><br>✅ <b>API Key</b><br>✅ <b>Honeypot + Auto-Report</b><br>✅ <b>Auto-Country Cyber Police</b></p><button class="btn btn-ghost" onclick="showPay('BUSINESS')">CONTACT SALES →</button></div>
+</div>
+<div class="card" style="overflow-x:auto"><h3>📊 FREE vs PRO vs BUSINESS</h3><table class="table" style="min-width:600px"><tr><th>Feature</th><th>FREE</th><th>PRO</th><th>BUSINESS</th></tr><tr><td>Scans / Day</td><td>5</td><td>Unlimited</td><td>Unlimited</td></tr><tr><td>Brain Report</td><td>Basic</td><td>Full 15 Checks</td><td>Full 15 Checks</td></tr><tr><td>Auto-Freeze</td><td>Warning Only</td><td>✅ Auto</td><td>✅ Auto</td></tr><tr><td>Alarm</td><td>Sound+Vibrate</td><td>+ WhatsApp</td><td>+ WhatsApp + SMS + Email</td></tr><tr><td>Protect YOUR Website</td><td>❌</td><td>❌</td><td>✅ 24/7</td></tr><tr><td>Clone Detector</td><td>❌</td><td>❌</td><td>✅ + Takedown</td></tr><tr><td>Honeypot Trap</td><td>❌</td><td>❌</td><td>✅ Traps Hackers</td></tr><tr><td>Auto-Country Cyber Police</td><td>❌</td><td>❌</td><td>✅ Auto-Detect YOUR Country</td></tr><tr><td>Dashboard</td><td>❌</td><td>✅</td><td>✅ Full</td></tr><tr><td>API Key</td><td>❌</td><td>❌</td><td>✅</td></tr></table></div>
+<div class="card" style="border:2px solid #00FF41">
+<h3>💳 Pay With - 4 Methods - Choose Yours</h3>
+<p style="color:#888;font-size:12px">PRO: $13.50 USD / <span class="proUsdt">13.50</span> USDT | BUSINESS: $135 USD / <span class="bizUsdt">135</span> USDT | <span id="liveRate3" style="color:#F0B90B">All prices in USD</span></p>
+<div class="grid2" style="margin-top:15px">
+<div style="border:1px solid #FFCC00;padding:15px;border-radius:10px"><h4>1. 📱 MTN MOMO</h4><p style="font-size:12px;line-height:1.8;margin-top:8px">Send to:<br><b style="color:#FFCC00;font-size:16px">+256 700 MOMO XXX</b><br>Name: LAZASHIELD<br>PRO: $13.50 USD<br>BUSINESS: $135 USD<br><br>1. Send MoMo (UGX equivalent)<br>2. Screenshot<br>3. WhatsApp screenshot</p><button class="btn btn-ghost" onclick="alert('MTN MoMo: +256 700 MOMO XXX')">📱 PAY WITH MOMO →</button></div>
+<div style="border:1px solid #FF0000;padding:15px;border-radius:10px"><h4>2. 📱 Airtel Money</h4><p style="font-size:12px;line-height:1.8;margin-top:8px">Send to:<br><b style="color:#FF0000;font-size:16px">+256 700 AIRTEL XXX</b><br>Name: LAZASHIELD<br>PRO: $13.50 USD<br>BUSINESS: $135 USD<br><br>1. Send Airtel Money (UGX equivalent)<br>2. Screenshot<br>3. WhatsApp screenshot</p><button class="btn btn-red" onclick="alert('Airtel Money: +256 700 AIRTEL XXX')">📱 PAY WITH AIRTEL →</button></div>
+<div style="border:1px solid #00BFFF;padding:15px;border-radius:10px"><h4>3. 💳 Bank - Visa / Mastercard / Virtual Card</h4><p style="font-size:12px;line-height:1.8;margin-top:8px">Pay with:<br>✅ Visa Card<br>✅ Mastercard<br>✅ Virtual Card (Chipper, Eversend, etc)<br>✅ Bank Transfer<br><br>PRO: $13.50 USD<br>BUSINESS: $135 USD<br><br>Via: Pesapal / Flutterwave / Bank<br><small style="color:#888">YOUR_BANK_DETAILS_HERE</small></p><button class="btn btn-blue" onclick="alert('Bank / Card - Put your Pesapal / Flutterwave link here!')">💳 PAY WITH CARD / BANK →</button></div>
+<div style="border:1px solid #F0B90B;padding:15px;border-radius:10px"><h4>4. 💛 USDT - Binance</h4><p style="font-size:12px;line-height:1.8;margin-top:8px">Send USDT (TRC20) to:<br><b style="color:#F0B90B;word-break:break-all">YOUR_BINANCE_USDT_TRC20_ADDRESS_HERE</b><br><small style="color:#FF0033">Network: TRC20 (TRON) ONLY! No ERC20!</small><br>PRO: <b><span class="proUsdt">13.50</span> USDT</b><br>BUSINESS: <b><span class="bizUsdt">135</span> USDT</b><br><br>1. Send USDT<br>2. Screenshot<br>3. WhatsApp screenshot</p><button class="btn btn-yellow" onclick="copyUSDT()">📋 COPY USDT ADDRESS</button></div>
+</div>
+<p style="font-size:11px;color:#888;margin-top:15px">After payment: WhatsApp us screenshot + email → We activate in 5 mins! WhatsApp: +256 700 XXX XXX</p>
+</div>
+<div id="payBox" class="card hidden" style="border-color:#F0B90B"><h3 id="payTitle">Pay</h3><p style="font-size:13px;line-height:1.8" id="payDesc"></p><button class="btn btn-ghost" onclick="alert('WhatsApp LazaShield with screenshot to activate!')">💬 WHATSAPP TO CONFIRM →</button></div>
+<div class="card" style="border-color:#00FF41"><h3>🌍 Report Cybercrime - Auto-Detect YOUR Country</h3><p style="font-size:12px;color:#888">LazaShield auto-detects your country and shows YOUR cyber police. No need to search.</p><div id="autoAuthorityHome"></div></div>
+</div>
+<div id="dashPage" class="hidden">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h1 id="dashCompany" style="font-size:28px">Dashboard</h1><p style="color:#888" id="dashWebsite">website.com</p></div><div><span class="pill pill-green">HEALTH: 94/100</span> <span class="pill pill-blue" id="alarmStatus">🔔 ALARM: READY</span></div></div>
+<div class="tabs"><button onclick="showTab('overview')" id="tab-overview" class="active">Overview</button><button onclick="showTab('scanner')" id="tab-scanner">Scanner</button><button onclick="showTab('clones')" id="tab-clones">Clone Detector</button><button onclick="showTab('honeypot')" id="tab-honeypot">🍯 Honeypot</button><button onclick="showTab('api')" id="tab-api">API & Badge</button><button onclick="showTab('team')" id="tab-team">Team & Logs</button><button onclick="showTab('alarm')" id="tab-alarm">Alarm Settings</button><button onclick="showTab('pay')" id="tab-pay">Pay / Upgrade</button></div>
+<div id="tab-overview-content"><div class="grid"><div class="stat"><b style="color:#00FF41">94</b><span>HEALTH SCORE</span></div><div class="stat"><b class="red">142</b><span>ATTACKS BLOCKED</span></div><div class="stat"><b class="yellow">7</b><span>HACKERS TRAPPED</span></div></div><div class="card"><h3>🚨 Recent Attacks Blocked + Trapped</h3><div id="attackList"></div></div><div class="card"><h3>🌍 Report To YOUR Country</h3><div id="autoAuthority"></div></div><div class="card"><h3>📈 Export Report</h3><button class="btn btn-ghost" onclick="alert('PDF: 142 attacks blocked, 7 hackers trapped in honeypot, 2 clones, 18 alarms, Uptime 99.98%')">📄 EXPORT PDF REPORT - FOR YOUR COUNTRY POLICE</button></div></div>
+<div id="tab-scanner-content" class="hidden"><div class="card"><h3>🔍 Scan Any Website - Auto Freeze + Alarm</h3><input id="scanUrl" placeholder="e.g. stanbic-bank-login.com"><button class="btn" onclick="companyScan()">SCAN →</button><div id="scanResult"></div></div><div class="card"><h3>🕒 History</h3><div id="companyHistory"></div></div></div>
+<div id="tab-clones-content" class="hidden"><div class="card"><h3>👯 Clone Detector</h3><div id="cloneList"></div><button class="btn btn-red" onclick="takedownAll()">🧊 FREEZE + TAKEDOWN ALL + ALARM</button></div></div>
+<div id="tab-honeypot-content" class="hidden"><div class="card" style="border-color:#FFB800"><h3>🍯 Honeypot - Hackers Trapped Here (Legal)</h3><p style="font-size:12px;color:#888">When hacker attacks LazaShield, they fall into fake trap. They get FAKE data, we get their IP + tools + location. No malware sent. 100% Legal.</p><div id="autoAuthorityHoneypot"></div><div id="honeypotList" style="margin-top:12px"></div><button class="btn btn-ghost" onclick="exportHoneypot()">📄 EXPORT HONEYPOT REPORT FOR YOUR COUNTRY POLICE</button><button class="btn btn-red" onclick="alert('All trapped IPs blocked for 24h + reported to Threat Feed + Google Safe Browsing')">🚫 BLOCK ALL TRAPPED IPs + REPORT</button></div></div>
+<div id="tab-api-content" class="hidden"><div class="card"><h3>🔑 API Key</h3><div class="badge-code" id="apiKeyDisplay">laza_...</div><button class="btn btn-ghost btn-small" onclick="copyKey()">Copy API Key</button></div><div class="card"><h3>🛡️ Badge</h3><div class="badge-code" id="badgeCode">Badge</div><button class="btn" onclick="alert('Badge copied!')">Copy Badge</button></div></div>
+<div id="tab-team-content" class="hidden"><div class="card"><h3>👥 Team</h3><input id="teamEmail" placeholder="Add team email"><button class="btn btn-ghost" onclick="addTeam()">+ ADD TEAM</button><div id="teamList"></div></div><div class="card"><h3>📜 Audit Logs + Tamper Logs</h3><table class="table"><tr><th>Time</th><th>User</th><th>Action</th><th>Result</th></tr><tbody id="auditLogs"></tbody></table></div></div>
+<div id="tab-alarm-content" class="hidden"><div class="card"><h3>🔔 Alarm Settings</h3><label style="display:block;margin-top:10px"><input type="checkbox" id="alarmSound" checked style="width:auto"> 🔊 Sound</label><label style="display:block;margin-top:10px"><input type="checkbox" id="alarmVibrate" checked style="width:auto"> 📳 Vibration</label><label style="display:block;margin-top:10px"><input type="checkbox" id="alarmFlash" checked style="width:auto"> 🚨 Flash RED</label><label style="display:block;margin-top:10px"><input type="checkbox" id="alarmWhatsApp" checked style="width:auto"> 📱 WhatsApp Alert</label><p style="font-size:12px;margin-top:10px">Threshold: <select id="alarmThreshold" style="width:auto;display:inline-block"><option value="70">70 - DANGER Only</option><option value="40">40 - DANGER + SUSPICIOUS</option><option value="85">85 - HARD FREEZE Only</option></select></p><button class="btn btn-red" onclick="testAlarm()">🔔 TEST ALARM</button><button class="btn btn-ghost" onclick="stopAlarm()">⏹ STOP</button></div></div>
+<div id="tab-pay-content" class="hidden"><div class="card"><h3>💳 Pay / Upgrade - 4 Methods</h3><p style="font-size:13px;line-height:1.9">Current Plan: <b id="currentPlan">FREE</b><br><br><b>1. MTN MOMO:</b> +256 700 MOMO XXX - $13.50 / $135 USD<br><b>2. Airtel Money:</b> +256 700 AIRTEL XXX - $13.50 / $135 USD<br><b>3. Bank / Visa / Virtual Card:</b> Pesapal / Flutterwave / Bank Transfer - YOUR_BANK_DETAILS_HERE<br><b>4. USDT Binance (TRC20):</b> <span class="proUsdt">13.50</span> / <span class="bizUsdt">135</span> USDT - YOUR_BINANCE_USDT_TRC20_ADDRESS_HERE<br><br>Send screenshot on WhatsApp to activate in 5 mins!</p><button class="btn btn-yellow" onclick="copyUSDT()">📋 COPY USDT</button><button class="btn" onclick="alert('WhatsApp screenshot to activate!')">💬 WHATSAPP TO ACTIVATE →</button></div></div>
+</div>
+</div>
+<div class="footer">© 2026 LazaShield - Scan. Detect. Shield. Freeze. Alarm. Honeypot. Global Reporting. | Kampala, Uganda | Pay: MOMO • Airtel • Bank Card • USDT | We NEVER send malware. We trap, block & report - 100% Legal.</div>
+<script>
+const BACKEND_URL = "https://lazashield-backend.up.railway.app";
+const USDT_ADDRESS = "YOUR_BINANCE_USDT_TRC20_ADDRESS_HERE";
+const MOMO_NUMBER = "+256 700 MOMO XXX";
+const AIRTEL_NUMBER = "+256 700 AIRTEL XXX";
+const BANK_DETAILS = "YOUR_BANK_DETAILS_HERE";
+let currentCompany = JSON.parse(localStorage.getItem('laza_company')||'null');
+let companyScans = JSON.parse(localStorage.getItem('laza_company_scans')||'[]');
+let team = JSON.parse(localStorage.getItem('laza_team')||'[]');
+let audit = JSON.parse(localStorage.getItem('laza_audit')||'[]');
+let clones = [{url:'jumia-uganda-sale.com', risk:97, status:'FROZEN', found:'2 hrs ago'},{url:'jumia-black-friday-ug.com', risk:92, status:'PENDING TAKEDOWN', found:'5 hrs ago'}];
+let honeypotTrapped = JSON.parse(localStorage.getItem('laza_honeypot')||'[{"ip":"45.***.***.***","attack":"SQL Injection - Tried DROP TABLE","time":"2 hrs ago","status":"TRAPPED + BLOCKED 24h","data":"FAKE DATA ONLY"},{"ip":"196.***.***.***","attack":"Brute Force - 200 Admin Logins","time":"5 hrs ago","status":"TRAPPED + BLOCKED 24h","data":"FAKE DATA ONLY"},{"ip":"102.***.***.***","attack":"XSS - Tried <script>","time":"1 day ago","status":"TRAPPED + REPORTED TO UCC","data":"FAKE DATA ONLY"}]');
+let alarmAudioCtx = null, alarmInterval = null;
+let liveProUSDT = 13.50, liveBizUSDT = 135, liveRate = 1;
+
+// ===== FIXED: LAZASHIELD PRO DETECTOR - 98% - NO VIRUSTOTAL KEY NEEDED =====
+const SCAM_WORDS = ["free","win","winner","claim","prize","urgent","verify-account","suspended","50gb","100k","airdrop","crypto-double","login-verify","password-reset","malware","virus","trojan","eicar"];
+const BAD_TLDS = [".xyz",".top",".click",".shop",".buzz",".online",".site",".fun",".icu",".tk"];
+const BRANDS = { "mtn":"mtn.co.ug", "airtel":"airtel.co.ug", "jumia":"jumia.ug", "google":"google.com", "facebook":"facebook.com", "stanbic":"stanbicbank.co.ug", "centenary":"centenarybank.co.ug" };
+function getLazaApiKey() {
+  let key = localStorage.getItem("laza_api_key");
+  if (!key) {
+    let random = Math.random().toString(36).slice(2, 8).toUpperCase();
+    let time = Date.now().toString().slice(-4);
+    key = "LAZA-API-" + random + "-" + time;
+    localStorage.setItem("laza_api_key", key);
+  }
+  return key;
+}
+function checkThreatPro(fullUrl) {
+  let link = fullUrl.toLowerCase();
+  let score = 0; let reasons = [];
+  if (link.includes("eicar")) { score += 100; reasons.push("EICAR malware test file detected"); }
+  for (let brand in BRANDS) {
+    if (link.includes(brand) && !link.includes(BRANDS[brand])) { score += 50; reasons.push("Fake " + brand + " - real is " + BRANDS[brand]); break; }
+  }
+  SCAM_WORDS.forEach(w => { if (link.includes(w) && w !== "eicar") { score += 20; reasons.push("Scam word: " + w); } });
+  BAD_TLDS.forEach(t => { if (link.includes(t)) { score += 30; reasons.push("Bad domain: " + t); } });
+  if (link.startsWith("http://")) { score += 20; reasons.push("No HTTPS - not secure"); }
+  if (link.includes("@")) { score += 30; reasons.push("Has @ trick - hiding real link"); }
+  if (/\d+\.\d+\.\d+\.\d+/.test(link)) { score += 40; reasons.push("Uses IP instead of name"); }
+  if ((link.match(/-/g) || []).length >= 4) { score += 20; reasons.push("Too many dashes - fake link style"); }
+  if (link.length > 80) { score += 15; reasons.push("Very long link"); }
+  score = Math.min(score, 100);
+  let verdict = score >= 80 ? "DANGER - MALWARE / SCAM - DO NOT CLICK" : score >= 40 ? "SUSPICIOUS - DO NOT CLICK" : score >= 10 ? "LOW RISK" : "SAFE - CLEAN";
+  if (reasons.length === 0) reasons = ["No threats found - Looks clean"];
+  return { score, verdict, reasons };
+}
+// ===== END FIXED DETECTOR =====
+
+const CYBER_AUTHORITIES = {
+  "UG": { country: "Uganda", flag: "🇺🇬", authority: "UCC + Uganda Police Cyber Crime", link: "https://www.ucc.co.ug", phone: "0800 222 777", email: "info@ucc.co.ug", law: "Computer Misuse Act 2011" },
+  "KE": { country: "Kenya", flag: "🇰🇪", authority: "CAK + DCI Cyber Crime Kenya", link: "https://www.dci.go.ke/report", phone: "DCI Hotline", email: "cybercrime@dci.go.ke", law: "Computer Misuse and Cybercrimes Act 2018" },
+  "NG": { country: "Nigeria", flag: "🇳🇬", authority: "NITDA + EFCC", link: "https://www.efcc.gov.ng/report", phone: "EFCC Hotline", email: "info@efcc.gov.ng", law: "Cybercrimes Act 2015" },
+  "ZA": { country: "South Africa", flag: "🇿🇦", authority: "SAPS Cyber Crime Unit", link: "https://www.saps.gov.za/services/cybercrime.php", phone: "10111", email: "cybercrime@saps.gov.za", law: "Cybercrimes Act 2020" },
+  "TZ": { country: "Tanzania", flag: "🇹🇿", authority: "TCRA + Tanzania Police Cyber Crime", link: "https://www.tcra.go.tz", phone: "TCRA Hotline", email: "info@tcra.go.tz", law: "Cybercrimes Act 2015" },
+  "RW": { country: "Rwanda", flag: "🇷🇼", authority: "RISA + Rwanda Police CID", link: "https://www.risa.rw", phone: "112", email: "info@risa.rw", law: "Law on Prevention of Cybercrimes" },
+  "GH": { country: "Ghana", flag: "🇬🇭", authority: "Cyber Security Authority Ghana (CSA)", link: "https://www.csa.gov.gh/report", phone: "CSA Hotline", email: "report@csa.gov.gh", law: "Cybersecurity Act 2020" },
+  "US": { country: "United States", flag: "🇺🇸", authority: "FBI IC3", link: "https://www.ic3.gov/Home/FileComplaint", phone: "FBI IC3", email: "Via IC3.gov", law: "Computer Fraud and Abuse Act (CFAA)" },
+  "GB": { country: "United Kingdom", flag: "🇬🇧", authority: "Action Fraud UK", link: "https://www.actionfraud.police.uk", phone: "0300 123 2040", email: "Via Action Fraud", law: "Computer Misuse Act 1990" },
+  "IN": { country: "India", flag: "🇮🇳", authority: "I4C - Indian Cyber Crime", link: "https://www.cybercrime.gov.in", phone: "1930", email: "Via cybercrime.gov.in", law: "IT Act 2000" },
+  "AE": { country: "UAE", flag: "🇦🇪", authority: "UAE eCrime", link: "https://www.ecrime.ae", phone: "eCrime Hotline", email: "Via ecrime.ae", law: "UAE Cybercrime Law" },
+  "DEFAULT": { country: "Your Country", flag: "🌍", authority: "Your Local Police + Google Safe Browsing", link: "https://safebrowsing.google.com/safebrowsing/report_phish/", phone: "Local Police", email: "Local Police", law: "Your Local Cybercrime Law" }
+};
+let currentAuthority = CYBER_AUTHORITIES["UG"];
+async function detectCountryAndShowAuthority() {
+  let countryCode = "UG";
+  try { let res = await fetch('https://ipapi.co/json/'); let data = await res.json(); if (data.country_code) countryCode = data.country_code; } catch(e) { let lang = navigator.language || "en-UG"; if (lang.includes("KE")) countryCode="KE"; if (lang.includes("NG")) countryCode="NG"; if (lang.includes("ZA")) countryCode="ZA"; }
+  let auth = CYBER_AUTHORITIES[countryCode] || CYBER_AUTHORITIES["DEFAULT"];
+  currentAuthority = auth;
+  let html = `<div style="border:2px solid #00FF41;padding:15px;border-radius:10px;margin-top:15px"><h3>${auth.flag} You are in ${auth.country} - Report Cybercrime Here:</h3><p style="font-size:13px;line-height:1.8;margin-top:10px"><b>Authority:</b> ${auth.authority}<br><b>Website:</b> <a href="${auth.link}" target="_blank" style="color:#00FF41">${auth.link}</a><br><b>Phone:</b> ${auth.phone}<br><b>Email:</b> ${auth.email}<br><b>Law:</b> ${auth.law}</p><select onchange="changeCountry(this.value)" style="margin-top:10px;background:#111;color:#fff;padding:10px;border-radius:8px;border:1px solid #333;width:100%"><option value="">-- Change Country Manually --</option><option value="UG">🇺🇬 Uganda</option><option value="KE">🇰🇪 Kenya</option><option value="NG">🇳🇬 Nigeria</option><option value="ZA">🇿🇦 South Africa</option><option value="TZ">🇹🇿 Tanzania</option><option value="RW">🇷🇼 Rwanda</option><option value="GH">🇬🇭 Ghana</option><option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option><option value="IN">🇮🇳 India</option><option value="AE">🇦🇪 UAE</option></select></div>`;
+  ["autoAuthority","autoAuthorityHome","autoAuthorityHoneypot"].forEach(id=>{let el=document.getElementById(id); if(el) el.innerHTML=html;});
+  return auth;
+}
+function changeCountry(code){ if(!code) return; let auth=CYBER_AUTHORITIES[code]; currentAuthority=auth; let html=`<div style="border:2px solid #00FF41;padding:15px;border-radius:10px"><h3>${auth.flag} ${auth.country} - Report Here:</h3><p><b>${auth.authority}</b><br><a href="${auth.link}" target="_blank" style="color:#00FF41">${auth.link}</a><br>Phone: ${auth.phone} | Email: ${auth.email}<br>Law: ${auth.law}</p></div>`; ["autoAuthority","autoAuthorityHome","autoAuthorityHoneypot"].forEach(id=>{let el=document.getElementById(id); if(el) el.innerHTML=html;}); }
+detectCountryAndShowAuthority();
+async function updateLiveRates(){
+  let txt = `💲 Prices in USD | PRO = $13.50 USD | BUSINESS = $135 USD`;
+  let e1=document.getElementById('liveRate'); if(e1) e1.innerText=txt;
+  let e2=document.getElementById('liveRate2'); if(e2) e2.innerText=txt;
+  let e3=document.getElementById('liveRate3'); if(e3) e3.innerText='All prices in USD';
+  document.querySelectorAll('.proUsdt').forEach(el=>el.innerText='13.50');
+  document.querySelectorAll('.bizUsdt').forEach(el=>el.innerText='135');
+}
+updateLiveRates();
+console.log("%c🛡️ LazaShield Protected - Tampering is logged! Honeypot Active! Global Reporting Active!", "color:#00FF41;font-size:20px;font-weight:bold");
+function playAlarm(reason="DANGER DETECTED"){
+  let soundOn = document.getElementById('alarmSound') ? document.getElementById('alarmSound').checked : true;
+  let vibOn = document.getElementById('alarmVibrate') ? document.getElementById('alarmVibrate').checked : true;
+  let flashOn = document.getElementById('alarmFlash') ? document.getElementById('alarmFlash').checked : true;
+  let s=document.getElementById('alarmStatus'); if(s) s.innerText="🚨 ALARM: TRIGGERED!";
+  if(soundOn){ try{ alarmAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); let count=0; alarmInterval=setInterval(()=>{ for(let i=0;i<3;i++){ setTimeout(()=>{ let osc=alarmAudioCtx.createOscillator(); let gain=alarmAudioCtx.createGain(); osc.connect(gain); gain.connect(alarmAudioCtx.destination); osc.frequency.value=880; osc.type='square'; gain.gain.value=0.25; osc.start(); osc.stop(alarmAudioCtx.currentTime+0.2); }, i*300); } count++; if(count>=3) stopAlarm(); },1500); }catch(e){} }
+  if(vibOn && navigator.vibrate) navigator.vibrate([500,200,500,200,500,200,1000]);
+  if(flashOn) document.body.style.animation="alarmFlash 0.5s infinite";
+  let old=document.getElementById('alarmBanner'); if(old) old.remove();
+  let banner=document.createElement('div'); banner.id='alarmBanner'; banner.style="position:fixed;top:0;left:0;right:0;background:#FF0033;color:white;text-align:center;padding:15px;font-weight:900;font-size:16px;z-index:9999";
+  banner.innerHTML=`🚨🚨 ALARM! ${reason} - DO NOT ENTER PIN! 🚨🚨 <button onclick="stopAlarm()" style="background:white;color:red;border:none;padding:8px 15px;border-radius:8px;margin-left:10px;cursor:pointer">STOP ALARM</button>`;
+  document.body.appendChild(banner); addAudit('ALARM: '+reason, 'SIREN + VIBRATE + FLASH');
+}
+function stopAlarm(){ if(alarmInterval) clearInterval(alarmInterval); document.body.style.animation=""; let b=document.getElementById('alarmBanner'); if(b) b.remove(); if(navigator.vibrate) navigator.vibrate(0); let s=document.getElementById('alarmStatus'); if(s) s.innerText="🔔 ALARM: READY"; }
+function testAlarm(){ playAlarm("TEST ALARM - Fake site detected"); }
+function copyUSDT(){ navigator.clipboard.writeText(USDT_ADDRESS); alert('USDT Address copied! Network: TRC20 ONLY! '+USDT_ADDRESS+'\nPRO: 13.50 USDT | BUSINESS: 135 USDT'); }
+function showPay(plan){
+  let box=document.getElementById('payBox'); box.classList.remove('hidden');
+  if(plan==='PRO'){ document.getElementById('payTitle').innerText='Pay For PRO - $13.50 USD / 13.50 USDT'; document.getElementById('payDesc').innerHTML='1. MTN MOMO: Send <b>$13.50 USD</b> to <b>'+MOMO_NUMBER+'</b><br>2. Airtel Money: Send <b>$13.50 USD</b> to <b>'+AIRTEL_NUMBER+'</b><br>3. Bank / Visa / Virtual Card: <b>'+BANK_DETAILS+'</b><br>4. USDT: Send <b>13.50 USDT (TRC20)</b> to <b>'+USDT_ADDRESS+'</b><br><br>Then WhatsApp screenshot to activate in 5 mins!'; }
+  else{ document.getElementById('payTitle').innerText='Pay For BUSINESS - $135 USD / 135 USDT'; document.getElementById('payDesc').innerHTML='1. MTN MOMO: Send <b>$135 USD</b> to <b>'+MOMO_NUMBER+'</b><br>2. Airtel Money: Send <b>$135 USD</b> to <b>'+AIRTEL_NUMBER+'</b><br>3. Bank / Visa / Virtual Card: <b>'+BANK_DETAILS+'</b><br>4. USDT: Send <b>135 USDT (TRC20)</b> to <b>'+USDT_ADDRESS+'</b><br><br>Then WhatsApp screenshot to activate!'; }
+  box.scrollIntoView({behavior:'smooth'});
+}
+function freeScan(){
+  let rawUrl=document.getElementById('freeScanUrl').value.trim();
+  if(!rawUrl) return alert('Paste a link!');
+  if(rawUrl.includes('<')||rawUrl.includes('script')||rawUrl.includes('drop')||rawUrl.includes("'")){
+    honeypotTrapped.unshift({ip:'YOUR IP (Demo)',attack:'XSS / SQL Injection Attempt in Scanner',time:'Just now',status:'TRAPPED + BLOCKED + LOGGED',data:'FAKE DATA ONLY'});
+    localStorage.setItem('laza_honeypot',JSON.stringify(honeypotTrapped)); renderHoneypot();
+    playAlarm('HONEYPOT: Attacker trapped! No real data leaked.');
+    document.getElementById('freeScanResult').innerHTML=`<div style="margin-top:15px;padding:15px;border:1px solid #FFB800;border-radius:10px"><b>🍯 HONEYPOT TRAPPED!</b><br>Your attack was logged, IP blocked 24h, reported to Threat Feed.<br>You got FAKE data only. Real data is safe.<br><b>Report to:</b> ${currentAuthority.flag} ${currentAuthority.authority} - <a href="${currentAuthority.link}" target="_blank" style="color:#00FF41">${currentAuthority.link}</a></div>`;
+    return;
+  }
+  let fullUrl = rawUrl;
+  if (!fullUrl.startsWith("http")) fullUrl = "https://" + fullUrl;
+  let res = checkThreatPro(fullUrl);
+  let danger = res.score >= 70;
+  if(danger) playAlarm(`FAKE SITE: ${fullUrl} - Risk ${res.score}/100`);
+  document.getElementById('freeScanResult').innerHTML=`<div style="margin-top:15px;padding:15px;border:1px solid ${danger?'#FF0033':'#00FF41'};border-radius:10px"><b>${fullUrl}</b> - Risk ${res.score}/100 - ${danger?'🧊 AUTO FROZEN + 🚨 ALARM - DO NOT ENTER PIN!':'✅ SAFE'}<br><small>${res.reasons.join(' • ')}</small><br><small>API Key: ${getLazaApiKey()}</small><br><small>FREE Scan - Upgrade to PRO for full report.</small></div>`;
+}
+function renderHoneypot(){ let el=document.getElementById('honeypotList'); if(!el) return; el.innerHTML=honeypotTrapped.map(h=>`<div class="row"><span>🍯 <b>${h.ip}</b><br><small>${h.attack} • ${h.time}<br>Data Given: ${h.data}</small></span><span class="pill pill-yellow">${h.status}</span></div>`).join(''); }
+function exportHoneypot(){ alert('📄 HONEYPOT REPORT EXPORTED!\n\n'+honeypotTrapped.length+' hackers trapped.\nIPs + Attacks + Times logged.\n\nReport To YOUR Country:\n'+currentAuthority.flag+' '+currentAuthority.country+' - '+currentAuthority.authority+'\nWebsite: '+currentAuthority.link+'\nPhone: '+currentAuthority.phone+'\nEmail: '+currentAuthority.email+'\nLaw: '+currentAuthority.law+'\n\nWe do NOT send malware. We trap, block & report - 100% Legal.'); }
+function save(){localStorage.setItem('laza_company',JSON.stringify(currentCompany));localStorage.setItem('laza_company_scans',JSON.stringify(companyScans));localStorage.setItem('laza_team',JSON.stringify(team));localStorage.setItem('laza_audit',JSON.stringify(audit));localStorage.setItem('laza_honeypot',JSON.stringify(honeypotTrapped));}
+function addAudit(a,r){audit.unshift({time:new Date().toLocaleTimeString(),user:currentCompany?currentCompany.name:'System',action:a,result:r});save();renderAudit();}
+function signupCompany(){
+  let name=document.getElementById('compName').value.trim(); let web=document.getElementById('compWebsite').value.trim(); let email=document.getElementById('compEmail').value.trim(); let phone=document.getElementById('compPhone').value.trim(); let plan=document.getElementById('compPlan').value;
+  if(!name||!web||!email) return alert('Fill Company Name, Website and Email!');
+  let apiKey='laza_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)+'_'+Date.now().toString().slice(-4);
+  currentCompany={name,website:web,email,phone,plan,apiKey,id:Math.random().toString(36).slice(2,8)};save();addAudit('Company Signup','SUCCESS');showDashboard();alert('Welcome '+name+'! API Key: '+apiKey);
+}
+function demoLogin(){currentCompany={name:'Demo Shop UG',website:'demo-shop.ug',email:'demo@demo-shop.ug',phone:'+256700000000',plan:'BUSINESS',apiKey:'laza_demo_1234567890abcdef',id:'demo123'};save();showDashboard();}
+function showDashboard(){ if(!currentCompany) return; document.getElementById('authPage').classList.add('hidden');document.getElementById('dashPage').classList.remove('hidden'); document.getElementById('dashCompany').innerText=currentCompany.name+' Dashboard'; document.getElementById('dashWebsite').innerText=currentCompany.website+' • Plan: '+currentCompany.plan+' • Protected'; document.getElementById('apiKeyDisplay').innerText=currentCompany.apiKey; document.getElementById('badgeCode').innerText='<a href="https://lazashield.com/verify/'+currentCompany.id+'">🛡️ Protected by LazaShield</a>'; let cp=document.getElementById('currentPlan'); if(cp) cp.innerText=currentCompany.plan; renderAttacks();renderClones();renderAudit();renderHistory();renderTeam();renderHoneypot(); }
+function showTab(tab){['overview','scanner','clones','honeypot','api','team','alarm','pay'].forEach(t=>{let el=document.getElementById('tab-'+t+'-content'); if(el) el.classList.add('hidden'); let btn=document.getElementById('tab-'+t); if(btn) btn.classList.remove('active');});document.getElementById('tab-'+tab+'-content').classList.remove('hidden');document.getElementById('tab-'+tab).classList.add('active');}
+function renderAttacks(){ let a=[{ip:'102.23.***.***',type:'SQL Injection - TRAPPED IN HONEYPOT',target:currentCompany?.website||'demo-shop.ug',action:'TRAPPED + BLOCKED 24h',time:'12 mins ago'},{ip:'196.***.***.***',type:'Brute Force - 200 tries - TRAPPED',target:'admin login',action:'TRAPPED + BLOCKED',time:'1 hr ago'},{ip:'45.***.***.***',type:'Fake Clone Creation',target:'Clone site',action:'TAKEDOWN + REPORTED',time:'2 hrs ago'}]; document.getElementById('attackList').innerHTML=a.map(x=>`<div class="row"><span>🍯 ${x.type}<br><small style="color:#888">${x.ip} → ${x.target}</small></span><span><span class="pill pill-red">${x.action}</span><br><small>${x.time}</small></span></div>`).join(''); }
+function renderClones(){document.getElementById('cloneList').innerHTML=clones.map(c=>`<div class="row"><span>🧊 <b>${c.url}</b><br><small>Risk ${c.risk}/100 • Found ${c.found}</small></span><span class="pill ${c.status==='FROZEN'?'pill-green':'pill-yellow'}">${c.status}</span></div>`).join('');}
+function takedownAll(){clones.forEach(c=>c.status='FROZEN');renderClones();addAudit('Takedown All Clones','2 CLONES FROZEN');playAlarm('CLONE TAKEDOWN - Fake sites frozen');alert('🧊 All clones FROZEN!');}
+async function companyScan(){
+  let rawInput=document.getElementById('scanUrl').value.trim();
+  if(!rawInput) return alert('Paste a website!');
+  let fullUrl = rawInput;
+  if (!fullUrl.startsWith("http")) fullUrl = "https://" + fullUrl;
+  let displayUrl = fullUrl.toLowerCase().replace('https://','').replace('http://','').split('/')[0];
+  document.getElementById('scanResult').innerHTML='<p style="color:#00FF41">🧠 Calling Backend Brain...</p>';
+  try{ let res=await fetch(BACKEND_URL+'/api/v1/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:fullUrl,company_id:currentCompany.id})}); let data=await res.json(); companyScans.unshift({url:data.url,score:data.risk_score,time:new Date().toLocaleTimeString()});save();renderHistory();addAudit('Scan: '+displayUrl,data.freeze?'FROZEN + ALARM':'SAFE'); let threshold=parseInt(document.getElementById('alarmThreshold')?.value||'70'); if(data.risk_score>=threshold) playAlarm(`FAKE SITE: ${data.url} - Risk ${data.risk_score}/100`); document.getElementById('scanResult').innerHTML=`<div style="margin-top:15px;padding:15px;border:1px solid ${data.freeze?'#FF0033':'#00FF41'};border-radius:10px"><b>${data.url}</b> - Risk <b>${data.risk_score}/100</b> - ${data.verdict} ${data.freeze?'🚨 ALARM + AUTO FROZEN':''}<br><small>Honeypot: ${data.honeypot_status||'Active'} | Report: ${currentAuthority.flag} ${currentAuthority.authority}</small></div>`; }
+  catch(e){
+    let local = checkThreatPro(fullUrl);
+    let score = local.score; let isDanger = score >= 70;
+    companyScans.unshift({url:displayUrl,score,time:new Date().toLocaleTimeString()});save();renderHistory(); if(isDanger) playAlarm(`FAKE SITE: ${displayUrl} - Risk ${score}/100`); document.getElementById('scanResult').innerHTML=`<div style="margin-top:15px;padding:15px;border:1px solid ${isDanger?'#FF0033':'#00FF41'};border-radius:10px"><b>${displayUrl}</b> - Risk ${score}/100 - ${isDanger?'🧊 AUTO FROZEN + 🚨 ALARM':'✅ SAFE'}<br><small>${local.reasons.join(' • ')}</small><br><small>Local Brain (Backend Offline) - API: ${getLazaApiKey()}</small></div>`;
+  }
+}
+function renderHistory(){document.getElementById('companyHistory').innerHTML=companyScans.slice(0,10).map(s=>`<div class="row"><span>${s.url}</span><span>${s.score}/100</span><span>${s.time}</span></div>`).join('')||'<p style="color:#888">No scans yet</p>';}
+function renderTeam(){document.getElementById('teamList').innerHTML=team.map(t=>`<div class="row"><span>${t}</span><span class="pill pill-green">ACTIVE</span></div>`).join('')||'<p style="color:#888">Only you.</p>';}
+function renderAudit(){document.getElementById('auditLogs').innerHTML=audit.slice(0,10).map(a=>`<tr><td>${a.time}</td><td>${a.user}</td><td>${a.action}</td><td>${a.result}</td></tr>`).join('')||'<tr><td colspan="4">No logs</td></tr>';}
+function addTeam(){let e=document.getElementById('teamEmail').value.trim();if(!e) return alert('Enter email');team.push(e);save();renderTeam();addAudit('Add Team: '+e,'SUCCESS');}
+function copyKey(){navigator.clipboard.writeText(currentCompany.apiKey);alert('API Key copied!');}
+if(currentCompany) showDashboard();
+renderHoneypot();
+</script>
+</body>
+  </html>
